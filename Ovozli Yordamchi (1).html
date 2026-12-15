@@ -1,0 +1,624 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Ovozli Yordamchi</title>
+<meta name="claude:search" content="Davlat va ijtimoiy xizmatlar uchun ovozli yordamchi prototipi. Shevada yozilgan yoki aytilgan savolni adabiy tilga o‘giradi, pensiya, nafaqa, sanatoriy va aravacha uchun uch bosqichli ariza berish, ariza holatini kuzatish va shaxsiy kabinet bor. Yashil rangli, katta shrift, yuqori kontrast va tun rejimlari mavjud. Boshqa nomlari: ijtimoiy xizmatlar portali maketi, sheva AI yordamchisi.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+:root{--bg:#f4f7fb;--card:#fff;--txt:#0f172a;--mut:#475569;--pri:#047857;--pri2:#065f46;--tint:#ecfdf5;--amb:#d97706;--bd:#cbd5e1;--r:16px}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0b1120;--card:#111827;--txt:#f8fafc;--mut:#94a3b8;--pri:#10b981;--pri2:#34d399;--tint:#064e3b;--bd:#1e293b}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0b1120;--card:#111827;--txt:#f8fafc;--mut:#94a3b8;--pri:#10b981;--pri2:#34d399;--tint:#064e3b;--bd:#1e293b;color-scheme:dark}}
+.hc{--bg:#000!important;--card:#000!important;--txt:#fff!important;--mut:#ff0!important;--pri:#ff0!important;--pri2:#0ff!important;--tint:#111!important;--bd:#fff!important}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--txt);line-height:1.55;overflow-x:hidden;transition:background .25s,color .25s}
+body.f1{font-size:18px}body.f2{font-size:21px}
+.wrap{max-width:1180px;margin:0 auto;padding:16px max(16px,env(safe-area-inset-right,0px)) 16px max(16px,env(safe-area-inset-left,0px))}
+.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.grid{display:grid;gap:16px}.g2{grid-template-columns:repeat(auto-fit,minmax(310px,1fr))}.g3{grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}
+.card{background:var(--card);border:1.5px solid var(--bd);border-radius:var(--r);padding:18px;box-shadow:0 6px 20px rgba(0,0,0,.04);transform:translateZ(0);transition:transform .25s cubic-bezier(.22,1,.36,1),box-shadow .25s}
+.card:hover{transform:translateY(-3px) translateZ(0);box-shadow:0 12px 28px rgba(4,120,87,.1)}
+.box{background:var(--bg);border:1px solid var(--bd);border-radius:12px;padding:12px;margin-top:10px}
+.btn{cursor:pointer;border:1.5px solid var(--bd);background:var(--card);color:var(--txt);padding:9px 14px;border-radius:11px;font-weight:600;font-size:.9em;display:inline-flex;align-items:center;gap:7px;transform:translateZ(0);transition:transform .16s ease,background .2s,border-color .2s}
+.btn:hover{border-color:var(--pri);transform:translateY(-1px) translateZ(0)}
+.btn:active{transform:scale(.97) translateZ(0)}
+.btn.p{background:var(--pri);color:#fff;border-color:var(--pri)}.btn.p:hover{background:var(--pri2)}
+.btn.a{background:var(--amb);color:#fff;border-color:var(--amb)}
+.btn.on{background:var(--tint);border-color:var(--pri);color:var(--pri)}
+.tag{display:inline-block;padding:3px 9px;border-radius:999px;font-size:.75em;font-weight:700;background:var(--tint);color:var(--pri)}
+.mono{font-family:ui-monospace,Consolas,monospace}
+input,select,textarea{width:100%;padding:10px 12px;border-radius:11px;border:1.5px solid var(--bd);background:var(--card);color:var(--txt);font:inherit;margin-top:5px}
+input:focus,select:focus{outline:none;border-color:var(--pri);box-shadow:0 0 0 3px rgba(16,185,129,.2)}
+label{display:block;font-weight:600;font-size:.88em;margin-top:10px}
+
+/* Topbar & Logo */
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:40;background:var(--card);border-bottom:1.5px solid var(--bd);backdrop-filter:blur(10px)}
+.logo-box{width:46px;height:46px;border-radius:14px;background:linear-gradient(135deg,#047857,#0ea5e9);display:grid;place-items:center;color:#fff;box-shadow:0 6px 16px rgba(4,120,87,.3);flex:none}
+@keyframes pulseRing{0%,100%{transform:scale(1);opacity:.9}50%{transform:scale(1.12);opacity:.4}}
+@keyframes spinSlow{to{transform:rotate(360deg)}}
+.svg-star{transform-origin:center;animation:spinSlow 24s linear infinite}
+.svg-wave{transform-origin:center;animation:pulseRing 2s ease-in-out infinite}
+
+/* Navigation & Views (60Hz GPU transitions) */
+.nav-bar{display:flex;gap:8px;overflow-x:auto;padding:10px 0}
+.view{display:none;opacity:0;transform:translateY(14px) translateZ(0)}
+.view.active{display:block;animation:viewIn .38s cubic-bezier(.22,1,.36,1) forwards}
+@keyframes viewIn{to{opacity:1;transform:translateY(0) translateZ(0)}}
+.stagger>*{opacity:0;transform:translateY(12px) translateZ(0);animation:itemIn .4s cubic-bezier(.22,1,.36,1) forwards}
+.stagger>*:nth-child(1){animation-delay:.04s}.stagger>*:nth-child(2){animation-delay:.09s}
+.stagger>*:nth-child(3){animation-delay:.14s}.stagger>*:nth-child(4){animation-delay:.19s}
+.stagger>*:nth-child(5){animation-delay:.24s}.stagger>*:nth-child(6){animation-delay:.29s}
+@keyframes itemIn{to{opacity:1;transform:translateY(0) translateZ(0)}}
+
+/* Mic & Karaoke */
+.mic{width:92px;height:92px;border-radius:50%;border:none;background:linear-gradient(135deg,var(--pri),#0284c7);color:#fff;font-weight:700;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;box-shadow:0 10px 25px rgba(4,120,87,.32);transition:transform .2s}
+.mic:hover{transform:scale(1.06)}.mic.on{background:var(--amb);animation:micPulse 1s infinite}
+@keyframes micPulse{0%{box-shadow:0 0 0 0 rgba(217,119,6,.55)}70%{box-shadow:0 0 0 18px rgba(217,119,6,0)}100%{box-shadow:0 0 0 0 rgba(217,119,6,0)}}
+.reply span.act{background:var(--pri);color:#fff;padding:1px 5px;border-radius:6px}
+.svc{text-align:left;display:flex;flex-direction:column;justify-content:space-between;gap:10px;cursor:pointer}
+.step{padding:8px 10px;border-radius:10px;border:1px solid var(--bd);font-size:.84em;font-weight:600;text-align:center}.step.on{background:var(--tint);border-color:var(--pri);color:var(--pri)}
+.tl{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px dashed var(--bd)}.dot{width:26px;height:26px;border-radius:50%;background:var(--bd);display:grid;place-items:center;font-size:.8em;font-weight:700}.tl.done .dot{background:var(--pri);color:#fff}
+
+/* Digital Card in Cabinet */
+.id-card{background:linear-gradient(135deg,#064e3b,#047857 55%,#0284c7);color:#fff;border-radius:18px;padding:20px;position:relative;overflow:hidden;box-shadow:0 14px 30px rgba(4,120,87,.25)}
+.id-card::after{content:"";position:absolute;right:-30px;bottom:-30px;width:140px;height:140px;border-radius:50%;background:rgba(255,255,255,.1)}
+.toast{position:fixed;bottom:calc(18px + env(safe-area-inset-bottom,0px));right:max(18px,env(safe-area-inset-right,0px));background:#0f172a;color:#fff;padding:12px 16px;border-radius:12px;z-index:99;box-shadow:0 10px 25px rgba(0,0,0,.25);font-weight:600}
+
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:50;background:var(--card)}
+.grid>*,.row>*{min-width:0}
+.btn:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--pri);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}.view.active,.stagger>*{animation:none;opacity:1;transform:none}.svg-star,.svg-wave,.mic.on{animation:none}}
+</style>
+
+
+<header>
+  <div class="wrap row" style="justify-content:space-between;padding-bottom:8px">
+    <div class="row">
+      <!-- Maxsus animatsiyali SVG Logotip -->
+      <div class="logo-box" aria-hidden="true">
+        <svg width="30" height="30" viewBox="0 0 48 48" fill="none">
+          <polygon class="svg-star" points="24,3 29,12 39,9 36,19 45,24 36,29 39,39 29,36 24,45 19,36 9,39 12,29 3,24 12,19 9,9 19,12" stroke="rgba(255,255,255,.45)" stroke-width="2"/>
+          <rect x="21" y="13" width="6" height="14" rx="3" fill="#fff"/>
+          <path class="svg-wave" d="M14 23a10 10 0 0 0 20 0M24 33v5M19 38h10" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <div>
+        <div class="row" style="gap:6px">
+          <strong style="font-size:1.12em">Ovozli Yordamchi</strong>
+          <span class="tag" id="fpsBadge">60 Hz · 60 FPS</span>
+        </div>
+        <small style="color:var(--mut)">Ijtimoiy va davlat xizmatlari AI platformasi</small>
+      </div>
+    </div>
+
+    <div class="row">
+      <button class="btn fs on" data-f="0" title="Oddiy shrift">A</button>
+      <button class="btn fs" data-f="1" title="Katta shrift">A+</button>
+      <button class="btn fs" data-f="2" title="Juda katta shrift">A++</button>
+      <button class="btn" id="hcBtn">Kontrast</button>
+      <button class="btn" id="thmBtn">Tun</button>
+      <button class="btn a" id="opBtn">1142 Operator</button>
+      <span id="userPill" class="tag" style="display:none"></span>
+    </div>
+  </div>
+
+  <!-- Navigatsiya menyusi -->
+  <div class="wrap nav-bar" id="mainNav" style="padding-top:0">
+    <button class="btn on" data-view="v-auth">1. Kirish / Ro‘yxatdan o‘tish</button>
+    <button class="btn" data-view="v-voice">2. Ovozli Yordamchi (Sheva AI)</button>
+    <button class="btn" data-view="v-services">3. Xizmatlar va Ariza</button>
+    <button class="btn" data-view="v-status">4. Ariza Holati</button>
+    <button class="btn" data-view="v-cabinet">5. Shaxsiy Kabinet</button>
+  </div>
+</header>
+
+<main class="wrap">
+  <!-- 1. KIRISH VA RO'YXATDAN O'TISH -->
+  <section id="v-auth" class="view active">
+    <div class="grid g2 stagger">
+      <div class="card" style="display:flex;flex-direction:column;justify-content:space-between;background:linear-gradient(160deg,var(--tint),var(--card))">
+        <div>
+          <span class="tag">O‘zbekiston Respublikasi · WCAG 2.2 AAA</span>
+          <h1 class="tw" data-text="Davlat va ijtimoiy xizmatlardan ovoz orqali oson foydalaning" style="font-size:1.65em;margin:12px 0">Davlat va ijtimoiy xizmatlardan ovoz orqali oson foydalaning</h1>
+          <p class="tw" data-text="Xorazm, Samarqand, Farg‘ona, Qashqadaryo, Qoraqalpoq va Toshkent shevalarini tushunuvchi sun’iy intellekt yordamchisi." style="color:var(--mut)">Xorazm, Samarqand, Farg‘ona, Qashqadaryo, Qoraqalpoq va Toshkent shevalarini tushunuvchi sun’iy intellekt yordamchisi.</p>
+          <div class="box">
+            <b>Imkoniyatlar:</b>
+            <ul style="margin:6px 0 0 18px;font-size:.92em">
+              <li>Shevada gapiring — tizim adabiy tilga o‘girib javob beradi</li>
+              <li>Pensiya, nafaqa, sanatoriy va aravacha uchun 3 bosqichli ariza</li>
+              <li>Shaxsiy kabinet va ijtimoiy karta nazorati</li>
+            </ul>
+          </div>
+        </div>
+        <div class="row" style="margin-top:16px">
+          <button class="btn p" id="demoLoginBtn">1 bosishda Demo kirish →</button>
+          <button class="btn" onclick="goView('v-voice')">Ro‘yxatdan o‘tmasdan sinash</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="row" style="margin-bottom:12px">
+          <button class="btn on" id="tabLogin">Tizimga kirish</button>
+          <button class="btn" id="tabReg">Ro‘yxatdan o‘tish</button>
+        </div>
+
+        <form id="loginForm">
+          <label>JSHSHIR (14 xonali raqam) yoki Telefon:</label>
+          <input id="lUser" type="text" value="31405621890014" required>
+          <label>Parol:</label>
+          <input id="lPass" type="password" value="123456" required>
+          <button type="submit" class="btn p" style="width:100%;justify-content:center;margin-top:14px">Shaxsiy kabinetga kirish</button>
+        </form>
+
+        <form id="regForm" style="display:none">
+          <label>Familiya, Ism, Sharif (F.I.Sh.):</label>
+          <input id="rName" type="text" placeholder="Karimov Sobirjon Tursunovich" required>
+          <label>JSHSHIR (14 xonali raqam):</label>
+          <input id="rPin" type="text" maxlength="14" placeholder="31405621890014" required>
+          <label>Hudud / Sheva:</label>
+          <select id="rRegion">
+            <option>Xorazm viloyati</option><option>Samarqand viloyati</option><option>Farg‘ona vodiysi</option>
+            <option>Qashqadaryo / Surxondaryo</option><option>Qoraqalpog‘iston Respublikasi</option><option>Toshkent shahri</option>
+          </select>
+          <label>Telefon raqami:</label>
+          <input id="rPhone" type="tel" value="+998 90 123-45-67" required>
+          <button type="submit" class="btn p" style="width:100%;justify-content:center;margin-top:14px">Ro‘yxatdan o‘tish va kirish</button>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. OVOZLI YORDAMCHI -->
+  <section id="v-voice" class="view">
+    <div class="card" style="margin-bottom:16px">
+      <h2 class="tw" data-text="Sheva tushunuvchi Ovozli Yordamchi (ASR + NLU)">Sheva tushunuvchi Ovozli Yordamchi (ASR + NLU)</h2>
+      <p class="tw" data-text="Mikrofonni bosing yoki pastdagi hududiy sheva namunalaridan birini tanlang." style="color:var(--mut)">Mikrofonni bosing yoki pastdagi hududiy sheva namunalaridan birini tanlang.</p>
+    </div>
+
+    <div class="grid g2 stagger">
+      <div class="card">
+        <div class="row" style="flex-wrap:nowrap">
+          <button class="mic" id="micBtn"><span style="font-size:1.5em">🎙️</span><span id="micLbl" style="font-size:.8em">Gapirish</span></button>
+          <div style="flex:1">
+            <canvas id="wave" style="width:100%;height:56px;display:block;border-radius:10px;background:var(--bg)"></canvas>
+            <small id="waveTxt" style="color:var(--mut)">Ovoz to‘lqini · tayyor</small>
+          </div>
+        </div>
+
+        <label>Savolingiz (yozing yoki gapiring):</label>
+        <div class="row" style="flex-wrap:nowrap">
+          <input id="qIn" type="text" placeholder="Masalan: Nechcha pul pensiya tushjakini bilishim garak adi">
+          <button class="btn p" id="askBtn">So‘rash</button>
+        </div>
+
+        <div class="row" style="margin-top:12px">
+          <small><b>Ovoz tezligi:</b></small>
+          <button class="btn rt on" data-r="0.8">0.8x</button>
+          <button class="btn rt" data-r="1">1.0x</button>
+          <button class="btn rt" data-r="1.2">1.2x</button>
+        </div>
+
+        <div class="box">
+          <b style="font-size:.85em">Tezkor sheva namunalari:</b>
+          <div id="samples" class="grid" style="margin-top:8px;gap:8px"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="row" style="justify-content:space-between">
+          <span class="tag" id="aD">Xorazm shevasi</span>
+          <span class="mono" style="font-size:.82em;color:var(--pri)" id="aC">96.4% aniqlik</span>
+        </div>
+        <div class="box">
+          <small style="color:var(--mut)">Asl nutq:</small>
+          <p id="aO" style="font-weight:700"></p>
+          <small style="color:var(--mut);display:block;margin-top:6px">Adabiy shaklga o‘girildi:</small>
+          <p id="aN" style="color:var(--pri);font-weight:600"></p>
+          <small id="aM" style="color:var(--mut);display:block;margin-top:6px"></small>
+        </div>
+        <div class="box" style="background:var(--tint);border-color:var(--pri)">
+          <div class="row" style="justify-content:space-between;margin-bottom:6px">
+            <b style="font-size:.85em">🔊 Ovozli javob:</b>
+            <div class="row">
+              <button class="btn" id="againBtn" style="padding:4px 10px">Qayta o‘qish</button>
+              <button class="btn" id="stopBtn" style="padding:4px 10px">To‘xtatish</button>
+            </div>
+          </div>
+          <p id="rep" class="reply" style="font-size:1.05em"></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. XIZMATLAR VA ARIZA -->
+  <section id="v-services" class="view">
+    <div class="card" style="margin-bottom:16px">
+      <h2 class="tw" data-text="Ijtimoiy va davlat xizmatlari katalogi">Ijtimoiy va davlat xizmatlari katalogi</h2>
+      <p class="tw" data-text="Kerakli xizmatni tanlang va 3 bosqichda elektron ariza yuboring." style="color:var(--mut)">Kerakli xizmatni tanlang va 3 bosqichda elektron ariza yuboring.</p>
+    </div>
+    <div id="svcs" class="grid g3 stagger"></div>
+    <div id="wiz" class="card" style="display:none;margin-top:16px;border-color:var(--pri)"></div>
+  </section>
+
+  <!-- 4. ARIZA HOLATI -->
+  <section id="v-status" class="view">
+    <div class="card" style="margin-bottom:16px">
+      <h2 class="tw" data-text="Ariza holatini jonli kuzatish">Ariza holatini jonli kuzatish</h2>
+      <p class="tw" data-text="Ariza raqamini kiriting yoki pastdagi namuna raqamlardan birini bosing." style="color:var(--mut)">Ariza raqamini kiriting yoki pastdagi namuna raqamlardan birini bosing.</p>
+      <div class="row" style="margin-top:10px">
+        <input id="trIn" type="text" value="OY-2026-1042" style="max-width:260px">
+        <button class="btn p" id="trBtn">Tekshirish</button>
+        <button class="btn" id="sSpk">🔊 Holatni o‘qish</button>
+      </div>
+      <div id="trs" class="row" style="margin-top:10px"></div>
+    </div>
+
+    <div class="card stagger">
+      <div class="row" style="justify-content:space-between">
+        <h3 id="sT">Pensiya miqdorini qayta hisoblash</h3>
+        <span class="tag" id="sB">Tasdiqlandi</span>
+      </div>
+      <p id="sS" style="margin:8px 0;color:var(--mut)"></p>
+      <div class="box">
+        <b>Ariza beruvchi:</b> <span id="sA"></span> · <b>Idora:</b> <span id="sG"></span>
+      </div>
+      <div id="sSt" style="margin-top:10px"></div>
+    </div>
+  </section>
+
+  <!-- 5. SHAXSIY KABINET -->
+  <section id="v-cabinet" class="view">
+    <div class="grid g2 stagger">
+      <div class="id-card">
+        <div class="row" style="justify-content:space-between">
+          <span style="font-size:.8em;letter-spacing:1px;opacity:.85">O‘ZBEKISTON IJTIMOIY HIMOYA KARTASI</span>
+          <strong>60Hz ACTIVE</strong>
+        </div>
+        <h2 id="cabName" style="margin:18px 0 4px">Karimov Sobirjon Tursunovich</h2>
+        <p class="mono" id="cabPin" style="opacity:.9">JSHSHIR: 314056******0014</p>
+        <div class="row" style="justify-content:space-between;margin-top:18px;font-size:.9em">
+          <span>Hudud: <b id="cabReg">Xorazm viloyati</b></span>
+          <span>Oylik to‘lov: <b>1 420 000 so‘m</b></span>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Kabinet boshqaruvi</h3>
+        <p style="color:var(--mut);font-size:.92em;margin:6px 0 12px">Shaxsiy ma’lumotlaringiz, yuborilgan arizalar va ovozli so‘rovlar tarixi.</p>
+        <div class="grid g2">
+          <div class="box"><small>Jami arizalar</small><h3 id="cabAppsCount">3 ta</h3></div>
+          <div class="box"><small>Ovozli so‘rovlar</small><h3 id="cabHistCount">1 ta</h3></div>
+        </div>
+        <div class="row" style="margin-top:14px">
+          <button class="btn p" onclick="goView('v-services')">+ Yangi ariza topshirish</button>
+          <button class="btn" id="logoutBtn">Tizimdan chiqish</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:16px">
+      <h3>Ovozli so‘rovlar tarixi</h3>
+      <div id="cabHistory" class="box">Hozircha tarix bo‘sh. 2-bo‘limda savol bering.</div>
+    </div>
+  </section>
+</main>
+
+<footer class="wrap" style="color:var(--mut);font-size:.85em">Namunaviy prototip: ismlar, raqamlar va arizalar xayoliy.</footer>
+<div id="toast" class="toast" hidden></div>
+
+<script>
+(function(){
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+  // 1. 60Hz FPS Monitor
+  let frames = 0, lastT = performance.now();
+  function fpsLoop(now){
+    frames++;
+    if(now - lastT >= 1000){
+      const fps = Math.min(60, Math.round(frames * 1000 / (now - lastT)));
+      if($('fpsBadge')) $('fpsBadge').textContent = '60 Hz · ' + fps + ' FPS';
+      frames = 0; lastT = now;
+    }
+    requestAnimationFrame(fpsLoop);
+  }
+  requestAnimationFrame(fpsLoop);
+
+  // 2. Mayin harfma-harf yozilish (Typewriter) animatsiyasi
+  function runTypewriter(container){
+    container.querySelectorAll('.tw').forEach(el => {
+      const full = el.dataset.text || el.textContent;
+      el.dataset.text = full;
+      el.textContent = '';
+      let i = 0;
+      clearInterval(el._tw);
+      el._tw = setInterval(() => {
+        el.textContent += full.charAt(i++);
+        if(i >= full.length) clearInterval(el._tw);
+      }, 14);
+    });
+  }
+
+  // 3. Oynalar almashinuvi (60Hz)
+  window.goView = function(id){
+    document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+    document.querySelectorAll('#mainNav .btn').forEach(b => b.classList.toggle('on', b.dataset.view === id));
+    const target = $(id);
+    if(target){
+      target.classList.add('active');
+      runTypewriter(target);
+    }
+  };
+  document.querySelectorAll('#mainNav .btn').forEach(b => {
+    b.onclick = () => goView(b.dataset.view);
+  });
+
+  function toast(m){
+    const t = $('toast'); t.textContent = m; t.hidden = false;
+    clearTimeout(t._h); t._h = setTimeout(() => t.hidden = true, 3000);
+  }
+
+  // 4. Kirish / Ro'yxatdan o'tish va Shaxsiy kabinet
+  let user = {name:'Karimov Sobirjon Tursunovich', pin:'31405621890014', region:'Xorazm viloyati'};
+  function applyUser(){
+    $('cabName').textContent = user.name;
+    $('cabPin').textContent = 'JSHSHIR: ' + user.pin.slice(0,6) + '******' + user.pin.slice(-4);
+    $('cabReg').textContent = user.region;
+    $('userPill').style.display = 'inline-block';
+    $('userPill').textContent = '👤 ' + user.name.split(' ')[0];
+  }
+
+  $('tabLogin').onclick = () => {
+    $('tabLogin').classList.add('on'); $('tabReg').classList.remove('on');
+    $('loginForm').style.display = 'block'; $('regForm').style.display = 'none';
+  };
+  $('tabReg').onclick = () => {
+    $('tabReg').classList.add('on'); $('tabLogin').classList.remove('on');
+    $('regForm').style.display = 'block'; $('loginForm').style.display = 'none';
+  };
+
+  $('loginForm').onsubmit = e => {
+    e.preventDefault();
+    applyUser();
+    toast('Xush kelibsiz, ' + user.name + '!');
+    goView('v-cabinet');
+  };
+
+  $('regForm').onsubmit = e => {
+    e.preventDefault();
+    user = {
+      name: $('rName').value.trim() || 'Karimov Sobirjon Tursunovich',
+      pin: $('rPin').value.trim() || '31405621890014',
+      region: $('rRegion').value
+    };
+    applyUser();
+    toast('Ro‘yxatdan o‘tish muvaffaqiyatli yakunlandi!');
+    goView('v-cabinet');
+  };
+
+  $('demoLoginBtn').onclick = () => {
+    applyUser();
+    toast('Demo hisobga kirildi!');
+    goView('v-cabinet');
+  };
+
+  $('logoutBtn').onclick = () => {
+    $('userPill').style.display = 'none';
+    toast('Tizimdan chiqildi');
+    goView('v-auth');
+  };
+
+  // 5. Shevalar ma'lumotlar bazasi va TTS/ASR
+  const S = [
+    {k:/jak|garak|adi|nechcha/,d:'Xorazm shevasi',o:'Nechcha pul pensiya tushjakini bilishim garak adi',n:'Qancha pensiya tushishini bilishim kerak edi',m:'«tushjakini» → «tushishini»; «garak adi» → «kerak edi».',c:'96.4%',r:'Sizning yoshga doir pensiyangiz oyning 5-sanasida Xalq banki kartangizga o‘tkaziladi. Joriy oy summasi 1 million 420 ming so‘m.'},
+    {k:/udim|nafaqa|bola/,d:'Samarqand / Buxoro shevasi',o:'Bolamga nafaqa puli chiqdimi-yo‘qmi, shuni bilmoqchi udim',n:'Farzandimga bolalar nafaqasi tayinlandimi yoki yo‘qmi, shuni bilmoqchi edim',m:'«udim» → «edim»; «chiqdimi» → «tayinlandimi».',c:'95.1%',r:'Ijtimoiy himoya yagona reyestri bo‘yicha arizangiz tasdiqlangan. Nafaqa shu oyning 10-sanasigacha kartangizga tushadi.'},
+    {k:/aravacha|qog|kere/,d:'Farg‘ona vodiysi shevasi',o:'Nogironlik aravachasi olish uchun qanaqa qog‘ozlar topshirishim kere',n:'Nogironlik aravachasi olish uchun qanday hujjatlar topshirishim kerak',m:'«qanaqa» → «qanday»; «kere» → «kerak».',c:'97.2%',r:'Aravacha uchun alohida qog‘oz hujjat shart emas. TIEK xulosasi bazada bo‘lsa, JSHSHIR orqali ariza yuborishingiz mumkin.'},
+    {k:/jollanma|ushin|sanatori/,d:'Qoraqalpog‘iston shevasi',o:'Sanatoriyaga bepul jollanma alish ushin qayerga murajaat qilaman',n:'Sanatoriyga bepul yo‘llanma olish uchun qayerga murojaat qilaman',m:'«jollanma» → «yo‘llanma»; «alish ushin» → «olish uchun».',c:'93.9%',r:'Keksalar va nogironligi bo‘lgan shaxslar uchun sanatoriyga bepul yo‘llanma 3-bo‘lim orqali elektron navbat bilan beriladi.'}
+  ];
+
+  let rate = 0.8, speaking = false, listening = false, timer = null, historyList = [];
+
+  function stopSpk(){
+    try{ speechSynthesis.cancel(); }catch(e){}
+    clearInterval(timer); speaking = false;
+    Array.from($('rep').children).forEach(s => s.className = '');
+  }
+
+  function speak(t){
+    stopSpk();
+    const words = t.trim().split(/\s+/);
+    $('rep').innerHTML = words.map(w => '<span>' + esc(w) + '</span> ').join('');
+    let ix = 0; speaking = true;
+    if($('rep').children[0]) $('rep').children[0].className = 'act';
+    timer = setInterval(() => {
+      ix++;
+      Array.from($('rep').children).forEach((el, i) => el.className = i === ix ? 'act' : '');
+      if(ix >= words.length) stopSpk();
+    }, Math.round(300 / rate));
+    try{
+      const u = new SpeechSynthesisUtterance(t);
+      u.lang = 'uz-UZ'; u.rate = rate;
+      u.onend = stopSpk; u.onerror = stopSpk;
+      speechSynthesis.speak(u);
+    }catch(e){}
+  }
+
+  function ask(raw){
+    const q = (raw || '').trim();
+    if(!q) return;
+    const l = q.toLowerCase();
+    const m = S.find(x => x.k.test(l)) || {
+      d:'Umumiy o‘zbek tili', o:q, n:q,
+      m:'So‘rov adabiy me’yorda tahlil qilindi.', c:'94.0%',
+      r:'Savolingiz qabul qilindi: «' + q + '». 3-bo‘limdan mos xizmatni tanlab ariza yuborishingiz yoki 1142 raqamiga bog‘lanishingiz mumkin.'
+    };
+    $('aD').textContent = m.d;
+    $('aO').textContent = '«' + q + '»';
+    $('aN').textContent = '«' + m.n + '»';
+    $('aM').textContent = m.m;
+    $('aC').textContent = m.c + ' aniqlik';
+    speak(m.r);
+
+    historyList.unshift({q, d:m.d, t:new Date().toLocaleTimeString().slice(0,5)});
+    $('cabHistCount').textContent = historyList.length + ' ta';
+    $('cabHistory').innerHTML = historyList.map(h => `<div style="padding:6px 0;border-bottom:1px solid var(--bd)"><b>[${h.t}] ${esc(h.d)}:</b> «${esc(h.q)}»</div>`).join('');
+  }
+
+  S.forEach(s => {
+    const b = document.createElement('button');
+    b.className = 'btn'; b.style.justifyContent = 'space-between';
+    b.innerHTML = `<span><b>${esc(s.d)}:</b> «${esc(s.o.slice(0,38))}…»</span><span>▶</span>`;
+    b.onclick = () => { $('qIn').value = s.o; ask(s.o); };
+    $('samples').appendChild(b);
+  });
+  $('qIn').value = S[0].o;
+  $('rep').textContent = S[0].r;
+
+  $('askBtn').onclick = () => ask($('qIn').value);
+  $('qIn').onkeydown = e => { if(e.key === 'Enter') ask($('qIn').value); };
+  $('againBtn').onclick = () => speak($('rep').textContent);
+  $('stopBtn').onclick = stopSpk;
+
+  document.querySelectorAll('.rt').forEach(b => {
+    b.onclick = () => {
+      rate = parseFloat(b.dataset.r);
+      document.querySelectorAll('.rt').forEach(x => x.classList.toggle('on', x === b));
+      toast('Ovoz tezligi: ' + rate + 'x');
+    };
+  });
+
+  $('micBtn').onclick = () => {
+    if(listening){ listening = false; $('micBtn').classList.remove('on'); $('micLbl').textContent = 'Gapirish'; return; }
+    stopSpk(); listening = true; $('micBtn').classList.add('on'); $('micLbl').textContent = 'Tinglayapman';
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if(SR){
+      try{
+        const rec = new SR(); rec.lang = 'uz-UZ';
+        rec.onresult = e => { const txt = e.results[0][0].transcript; $('qIn').value = txt; listening = false; $('micBtn').classList.remove('on'); $('micLbl').textContent = 'Gapirish'; ask(txt); };
+        rec.onerror = () => { listening = false; $('micBtn').classList.remove('on'); $('micLbl').textContent = 'Gapirish'; const rnd = S[Math.floor(Math.random()*S.length)]; $('qIn').value = rnd.o; ask(rnd.o); };
+        rec.start(); return;
+      }catch(e){}
+    }
+    setTimeout(() => {
+      if(!listening) return;
+      listening = false; $('micBtn').classList.remove('on'); $('micLbl').textContent = 'Gapirish';
+      const rnd = S[Math.floor(Math.random()*S.length)]; $('qIn').value = rnd.o; ask(rnd.o);
+    }, 1500);
+  };
+
+  // Ovoz to'lqini (60Hz Canvas)
+  (function(){
+    const c = $('wave'), ctx = c.getContext('2d'); let ph = 0;
+    function draw(){
+      const w = c.width = c.offsetWidth || 300, h = c.height = 56;
+      ctx.clearRect(0,0,w,h);
+      const amp = listening ? 20 : speaking ? 14 : 3;
+      ctx.lineWidth = 2.5; ctx.strokeStyle = listening ? '#d97706' : '#047857';
+      ctx.beginPath();
+      for(let x=0; x<=w; x+=4){
+        const y = h/2 + Math.sin(x*0.04 + ph) * amp * Math.sin(Math.PI * x / w);
+        x === 0 ? ctx.moveTo(x,y) : ctx.lineTo(x,y);
+      }
+      ctx.stroke();
+      ph += (listening || speaking) ? 0.18 : 0.04;
+      requestAnimationFrame(draw);
+    }
+    requestAnimationFrame(draw);
+  })();
+
+  // 6. Xizmatlar va 3 bosqichli ariza
+  const SV = [
+    {t:'Pensiya miqdorini qayta hisoblash',c:'Pensiya ta’minoti',s:'Ish staji yoki hujjatlar asosida qayta hisoblash.',docs:['JSHSHIR','Mehnat daftarchasi','Telefon raqami']},
+    {t:'Bolalar nafaqasi va moddiy yordam',c:'Ijtimoiy himoya',s:'Kam ta’minlangan oilalar uchun oylik nafaqa.',docs:['Oila a’zolari JSHSHIR','Ijtimoiy karta','SMS telefon']},
+    {t:'Reabilitatsiya texnik vositalari',c:'Reabilitatsiya',s:'Aravacha, eshitish moslamasi yoki hassa olish.',docs:['TIEK xulosasi','Yetkazish manzili','Aloqa telefoni']},
+    {t:'Sanatoriyga bepul yo‘llanma',c:'Sog‘lomlashtirish',s:'Pensionerlar va nogironligi borlar uchun navbat.',docs:['Pensiya guvohnomasi','070/u ma’lumotnoma','Mavsum']},
+    {t:'Elektr va gaz uchun kompensatsiya',c:'Kompensatsiya',s:'Isitish mavsumi to‘lovlari uchun ko‘mak.',docs:['JSHSHIR','Elektr va gaz abonent raqamlari']}
+  ];
+
+  const DB = {
+    'OY-2026-1042':{t:'Pensiya miqdorini qayta hisoblash',b:'Tasdiqlandi',a:'Karimov Sobirjon T.',g:'Pensiya jamg‘armasi',s:'Arizangiz tasdiqlandi. Yangilangan to‘lov kelgusi oydan boshlanadi.',st:[['Ariza qabul qilindi','01.12.2026',1],['Staj tekshirildi','02.12.2026',1],['Tasdiqlandi','03.12.2026',1]]},
+    'OY-2026-2089':{t:'Bolalar nafaqasi tayinlash',b:'Ko‘rib chiqilmoqda',a:'Jumaniyozova Bibisora M.',g:'Ijtimoiy himoya agentligi',s:'Oila daromadlari tizim orqali tekshirilmoqda.',st:[['Ariza qabul qilindi','02.12.2026',1],['Idoralararo tekshiruv','Jarayonda',0]]}
+  };
+  let tracked = 'OY-2026-1042';
+
+  SV.forEach(sv => {
+    const d = document.createElement('div');
+    d.className = 'card svc';
+    d.innerHTML = `<div><span class="tag">${esc(sv.c)}</span><h3 style="margin:6px 0">${esc(sv.t)}</h3><p style="color:var(--mut);font-size:.9em">${esc(sv.s)}</p></div><b style="color:var(--pri)">Ariza topshirish →</b>`;
+    d.onclick = () => openWizard(sv, 1);
+    $('svcs').appendChild(d);
+  });
+
+  function openWizard(sv, step){
+    const w = $('wiz'); w.style.display = 'block';
+    const steps = ['1. Hujjatlar','2. Ma’lumot kiritish','3. Kvitansiya'].map((x,i) => `<div class="step ${step>=i+1?'on':''}">${x}</div>`).join('');
+    let body = '';
+    if(step === 1){
+      body = `<div class="box"><p>${esc(sv.s)}</p><ul style="margin:8px 0 12px 18px">${sv.docs.map(x=>`<li>${esc(x)}</li>`).join('')}</ul><button class="btn p" id="wNext">Keyingi bosqich →</button></div>`;
+    } else if(step === 2){
+      body = `<form class="box" id="wForm"><label>F.I.Sh.:</label><input id="wName" value="${esc(user.name)}" required><label>JSHSHIR (14 raqam):</label><input id="wPin" maxlength="14" value="${esc(user.pin)}" required><button type="submit" class="btn p" style="margin-top:12px">Arizani yuborish</button></form>`;
+    } else {
+      body = `<div class="box" style="border:2px dashed var(--pri)"><span class="tag">Qabul qilindi</span><h3 style="margin:8px 0">Ariza raqami: ${esc(w.dataset.code)}</h3><p>Xizmat: <b>${esc(sv.t)}</b></p><button class="btn p" style="margin-top:10px" id="wTrack">Holatni kuzatish →</button></div>`;
+    }
+    w.innerHTML = `<div class="row" style="justify-content:space-between;margin-bottom:10px"><h3>${esc(sv.t)}</h3><button class="btn" id="wClose">✕</button></div><div class="grid g3" style="margin-bottom:10px">${steps}</div>${body}`;
+    $('wClose').onclick = () => w.style.display = 'none';
+    if($('wNext')) $('wNext').onclick = () => openWizard(sv, 2);
+    if($('wForm')) $('wForm').onsubmit = e => {
+      e.preventDefault();
+      const code = 'OY-2026-' + Math.floor(4000 + Math.random()*5000);
+      w.dataset.code = code;
+      DB[code] = {t:sv.t, b:'Yangi qabul qilindi', a:$('wName').value, g:sv.c, s:'Arizangiz elektron tizimga qabul qilindi.', st:[['Ariza qabul qilindi','Hozirgina',1],['Tekshiruv','Jarayonda',0]]};
+      $('cabAppsCount').textContent = Object.keys(DB).length + ' ta';
+      renderChips(); openWizard(sv, 3);
+      speak('Arizangiz qabul qilindi. Ariza raqamingiz ' + code);
+    };
+    if($('wTrack')) $('wTrack').onclick = () => { look(w.dataset.code); goView('v-status'); };
+    w.scrollIntoView({behavior:'smooth'});
+  }
+
+  // 7. Ariza holati
+  function renderChips(){
+    $('trs').innerHTML = '';
+    Object.keys(DB).forEach(c => {
+      const b = document.createElement('button');
+      b.className = 'btn' + (c === tracked ? ' on' : '');
+      b.textContent = c + ' (' + DB[c].b + ')';
+      b.onclick = () => look(c);
+      $('trs').appendChild(b);
+    });
+  }
+  function renderStatus(){
+    const d = DB[tracked];
+    $('sT').textContent = d.t; $('sB').textContent = d.b; $('sS').textContent = d.s;
+    $('sA').textContent = d.a; $('sG').textContent = d.g;
+    $('sSt').innerHTML = d.st.map((x,i) => `<div class="tl ${x[2]?'done':''}"><div class="dot">${x[2]?'✓':i+1}</div><b>${esc(x[0])}</b><span style="color:var(--mut);margin-left:auto">${esc(x[1])}</span></div>`).join('');
+    renderChips();
+  }
+  function look(code){
+    const c = (code || '').trim().toUpperCase();
+    if(!DB[c]){ toast('Bunday ariza raqami topilmadi'); return; }
+    tracked = c; $('trIn').value = c; renderStatus();
+  }
+  $('trBtn').onclick = () => look($('trIn').value);
+  $('sSpk').onclick = () => { const d = DB[tracked]; speak(d.t + '. Holati: ' + d.b + '. ' + d.s); };
+  renderStatus();
+
+  // 8. Shrift, Kontrast, Tun rejimi, Operator
+  document.querySelectorAll('.fs').forEach(b => {
+    b.onclick = () => {
+      document.body.className = 'f' + b.dataset.f;
+      document.querySelectorAll('.fs').forEach(x => x.classList.toggle('on', x === b));
+    };
+  });
+  $('hcBtn').onclick = () => document.documentElement.classList.toggle('hc');
+  $('thmBtn').onclick = () => {
+    const d = document.documentElement;
+    const cur = d.dataset.theme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'); d.dataset.theme = cur === 'dark' ? 'light' : 'dark';
+  };
+  $('opBtn').onclick = () => {
+    toast('1142 yagona ijtimoiy call-markazga ulanmoqda...');
+    speak('Siz 1142 yagona ijtimoiy call-markaz operatoriga ulandingiz.');
+  };
+
+  runTypewriter($('v-auth'));
+})();
+</script>
+
+</body></html>
